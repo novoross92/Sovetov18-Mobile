@@ -1,4 +1,4 @@
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 import json
 BASE="http://127.0.0.1:8000"
 with sync_playwright() as pw:
@@ -13,7 +13,7 @@ with sync_playwright() as pw:
         assert page.locator("#login").is_disabled()
         assert page.locator("#signIn").is_disabled()
         page.evaluate("navigator.serviceWorker.ready")
-        page.wait_for_function("!!navigator.serviceWorker.controller")
+        page.wait_for_function("() => !!navigator.serviceWorker.controller")
         ctx.set_offline(True)
         page.reload(wait_until="load")
         assert page.locator("#signIn").is_disabled()
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         page.locator("#save").click()
         page.locator("#work").wait_for(state="visible")
         page.locator("#checked").check()
-        page.wait_for_function("document.getElementById('progress').textContent.includes('1 из 1')")
+        expect(page.locator("#progress")).to_contain_text("1 из 1", timeout=15000)
         assert not errors,errors
         print("PASS",kind,"offline shell, disabled public login, synthetic encrypted task, edit and check")
         ctx.close()
